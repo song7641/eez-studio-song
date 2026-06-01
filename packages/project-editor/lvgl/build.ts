@@ -2154,23 +2154,26 @@ export class LVGLBuild extends Build {
                     const font = this.fonts[fontIndex];
                     if (font.lvglUseFreeType) {
                         if (this.isV9) {
+                            const lvglFreeTypeStyle =
+                                font.lvglFreeTypeStyle == "BOLD"
+                                    ? "LV_FREETYPE_FONT_STYLE_BOLD"
+                                    : font.lvglFreeTypeStyle == "ITALIC"
+                                      ? "LV_FREETYPE_FONT_STYLE_ITALIC"
+                                      : font.lvglFreeTypeStyle == "BOLD_ITALIC"
+                                        ? "LV_FREETYPE_FONT_STYLE_BOLD | LV_FREETYPE_FONT_STYLE_ITALIC"
+                                        : "LV_FREETYPE_FONT_STYLE_NORMAL";
+                            const lvglFreeTypeRenderMode =
+                                font.lvglFreeTypeRenderMode == "OUTLINE" ||
+                                lvglFreeTypeStyle != "LV_FREETYPE_FONT_STYLE_NORMAL"
+                                    ? "LV_FREETYPE_FONT_RENDER_MODE_OUTLINE"
+                                    : "LV_FREETYPE_FONT_RENDER_MODE_BITMAP";
+
                             build.blockStart("{");
 
                             build.line(
                                 `${this.getFontVariableName(font)} = lv_freetype_font_create(${escapeCString(
                                     font.lvglFreeTypeFilePath
-                                )}, ${font.lvglFreeTypeRenderMode == "OUTLINE" ? "LV_FREETYPE_FONT_RENDER_MODE_OUTLINE" : "LV_FREETYPE_FONT_RENDER_MODE_BITMAP"}, ${
-                                    font.source!.size
-                                }, ${
-                                    font.lvglFreeTypeStyle == "BOLD"
-                                        ? "LV_FREETYPE_FONT_STYLE_BOLD"
-                                        : font.lvglFreeTypeStyle == "ITALIC"
-                                          ? "LV_FREETYPE_FONT_STYLE_ITALIC"
-                                          : font.lvglFreeTypeStyle ==
-                                              "BOLD_ITALIC"
-                                            ? "LV_FREETYPE_FONT_STYLE_BOLD | LV_FREETYPE_FONT_STYLE_ITALIC"
-                                            : "LV_FREETYPE_FONT_STYLE_NORMAL"
-                                });`
+                                )}, ${lvglFreeTypeRenderMode}, ${font.source!.size}, ${lvglFreeTypeStyle});`
                             );
 
                             build.blockStart(
